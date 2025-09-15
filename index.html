@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Women Safety Portal</title>
+
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: url('women-safety-HS3.avif') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      margin: 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .sos {
+      background: #e53935;
+      color: #fff;
+    }
+
+    .tips {
+      background: #8e24aa;
+      color: #fff;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    #tips {
+      background: #333;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    ul {
+      text-align: left;
+      display: inline-block;
+    }
+
+    form {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    input, textarea {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    button {
+      background: #1976d2;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+
+    .dark-mode {
+      background: #121212;
+      color: #fff;
+    }
+
+    .panic-stop {
+      background: #607d8b;
+    }
+
+    .alert-msg {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #c2185b;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 14px;
+      color: #ccc;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Women Safety Portal 🚨</h1>
+    <p>Your safety, our priority.</p>
+
+    <!-- SOS Button -->
+    <a href="tel:112" class="btn sos">Call Emergency (112)</a>
+
+    <!-- Safety Tips -->
+    <a href="#tips" class="btn tips">Safety Tips</a>
+
+    <div id="tips">
+      <h2>Quick Safety Tips</h2>
+      <ul>
+        <li>Always share your live location with a trusted contact.</li>
+        <li>Keep emergency numbers on speed dial.</li>
+        <li>Trust your instincts and leave unsafe situations quickly.</li>
+      </ul>
+    </div>
+
+    <!-- Static WhatsApp Share -->
+    <a href="https://wa.me/?text=I%20need%20help!%20Here%20is%20my%20location:%20https://www.google.com/maps/search/?api=1&query=28.6139,77.2090"
+       class="btn" style="background: #1976d2; color: #fff;">
+       Share Location via WhatsApp
+    </a>
+
+    <!-- Dynamic Location Button -->
+    <button onclick="shareLocation()" class="btn" style="background: #1976d2; color: #fff;">
+      Share My Live Location
+    </button>
+
+    <script>
+      function shareLocation() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(function (position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+            const message = `I need help! Here is my location: ${mapsLink}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+          });
+        } else {
+          alert("Geolocation is not supported by your browser.");
+        }
+      }
+    </script>
+
+    <!-- Shake Detection -->
+    <script>
+      let lastX, lastY, lastZ;
+      let threshold = 15;
+
+      window.addEventListener("devicemotion", function (event) {
+        let acc = event.accelerationIncludingGravity;
+        if (!acc) return;
+
+        if (lastX !== null) {
+          let deltaX = Math.abs(acc.x - lastX);
+          let deltaY = Math.abs(acc.y - lastY);
+          let deltaZ = Math.abs(acc.z - lastZ);
+
+          if ((deltaX + deltaY + deltaZ) > threshold) {
+            alert("Shake detected! 🚨 Sending emergency alert...");
+            shareLocation();
+          }
+        }
+
+        lastX = acc.x;
+        lastY = acc.y;
+        lastZ = acc.z;
+      });
+    </script>
+
+    <!-- Dark Mode Toggle -->
+    <button onclick="toggleDarkMode()" class="btn">Toggle Dark Mode</button>
+    <script>
+      function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+      }
+    </script>
+
+    <!-- Panic Alert -->
+    <h2>Panic Alert 🚨</h2>
+    <button onclick="panicAlert()" class="btn" style="background: #ff5722; color: #fff;">
+      Panic Alert 🚨
+    </button>
+
+    <script>
+      function panicAlert() {
+        const audio = new Audio('alarm.mp3');
+        audio.loop = true;
+        audio.play();
+
+        if (navigator.vibrate) {
+          navigator.vibrate([500, 200, 500, 200, 500]);
+        }
+
+        alert('🚨 Panic Alert Activated!');
+
+        const stopButton = document.createElement('button');
+        stopButton.innerText = 'Stop Alarm ⏹️';
+        stopButton.className = 'btn panic-stop';
+        stopButton.onclick = () => {
+          audio.pause();
+          audio.currentTime = 0;
+          stopButton.remove();
+          navigator.vibrate(0);
+        };
+        document.body.appendChild(stopButton);
+      }
+    </script>
+
+    <!-- Nearby Safe Places -->
+    <a href="https://www.google.com/maps/search/police+station+near+me/" target="_blank"
+       class="btn" style="background: #4caf50; color: #fff;">
+       Find Nearby Safe Places 🏥
+    </a>
+
+    <!-- Nearest Police Station Contact Feature -->
+    <button onclick="shareLocationWithNearestPolice()" class="btn" style="background:#1976d2; color:#fff;">
+      Share My Location with Nearest Police Station 🚓
+    </button>
+
+    <script>
+      const googleApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';  // ← Replace this with your key
+
+      async function getNearestPoliceNumber(lat, lon) {
+        const placesUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lon}&radius=5000&type=police&key=${googleApiKey}`;
+
+        try {
+          const response = await fetch(`https://cors-anywhere.herokuapp.com/${placesUrl}`);
+          const data = await response.json();
+
+          if (data.results && data.results.length > 0) {
+            const placeId = data.results[0].place_id;
+            const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=name,formatted_phone_number&key=${googleApiKey}`;
+
+            const detailsResponse = await fetch(`https://cors-anywhere.herokuapp.com/${detailsUrl}`);
+            const detailsData = await detailsResponse.json();
+
+            return detailsData.result.formatted_phone_number || 'Not Available';
+          } else {
+            return 'Not Available';
+          }
+        } catch (error) {
+          console.error('Error fetching police station:', error);
+          return 'Not Available';
+        }
+      }
+
+      function shareLocationWithNearestPolice() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(async function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            const nearestPoliceNumber = await getNearestPoliceNumber(lat, lon);
+
+            const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+            const message = `I need help! My location: ${mapsLink}. Nearest Police Contact: ${nearestPoliceNumber}`;
+
+            if (nearestPoliceNumber !== 'Not Available') {
+              const sanitizedNumber = nearestPoliceNumber.replace(/\D/g, '');
+              window.open(`https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(message)}`);
+            } else {
+              window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+            }
+          });
+        } else {
+          alert('Geolocation is not supported by your browser.');
+        }
+      }
+    </script>
+
+    <!-- Contact Us Form -->
+    <h2>Contact Us 💬</h2>
+    <form id="contactForm">
+      <input type="text" name="name" placeholder="Your Name" required />
+      <input type="email" name="email" placeholder="Your Email" required />
+      <textarea name="message" placeholder="Your Message" rows="4" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+    <p id="responseMsg" class="alert-msg"></p>
+
+    <script>
+      document.getElementById("contactForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const data = {
+          name: this.name.value,
+          email: this.email.value,
+          message: this.message.value
+        };
+
+        try {
+          const res = await fetch("http://localhost:3000/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+          });
+          const result = await res.json();
+          document.getElementById("responseMsg").innerText = result.msg;
+        } catch (err) {
+          document.getElementById("responseMsg").innerText = "⚠️ Error sending message";
+        }
+      });
+    </script>
+
+  </div>
+
+  <footer>
+    © 2025 Women Safety Portal. Stay Safe.
+  </footer>
+
+</body>
+</html>
